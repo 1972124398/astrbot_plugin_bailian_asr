@@ -1,0 +1,1 @@
+"""AstrBot Bailian ASR plugin."""
