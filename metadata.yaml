@@ -2,7 +2,7 @@ name: astrbot_plugin_bailian_asr
 display_name: 阿里云百炼 ASR
 short_desc: 为 AstrBot 添加阿里云百炼语音转文字提供商。
 desc: 使用阿里云百炼的 Paraformer 或 Fun-ASR 实时语音识别模型处理聊天语音。
-version: 1.0.0
+version: 1.0.1
 author: W1
 repo: https://github.com/1972124398/astrbot_plugin_bailian_asr
 category: integration
