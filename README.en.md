@@ -4,6 +4,8 @@
 
 This plugin registers a native speech-to-text provider for AstrBot. Alibaba Cloud Model Studio transcribes voice messages and AstrBot passes the text through its regular message pipeline.
 
+For **Token Plan**, add `aliyun_bailian_token_plan_asr` in AstrBot and use `qwen-audio-3.0-asr-flash` with your subscription key. You can leave the key field empty if `BAILIAN_TOKEN_PLAN_API_KEY` is set. The provider defaults to the Beijing endpoint. For a Singapore subscription, replace the endpoint host with `token-plan.ap-southeast-1.maas.aliyuncs.com`. [Token Plan ASR API](https://help.aliyun.com/en/model-studio/token-plan-speech-recognition)
+
 1. In the AstrBot dashboard, install the plugin from `https://github.com/1972124398/astrbot_plugin_bailian_asr`.
 2. Under **Providers → Speech to Text**, add `aliyun_bailian_asr`, supply a Bailian API key, save, and enable it. The default endpoint and `paraformer-realtime-v2` model use the Beijing region. You can leave the key field empty and set `DASHSCOPE_API_KEY` in the AstrBot process environment.
 3. Under **Config Files → AI → Models**, enable **Speech Recognition**, select your new default speech-to-text model and save. Test the model from the Providers page and then send a voice message to the bot.

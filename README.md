@@ -22,6 +22,14 @@
 
 ## 配置
 
+### Token Plan 套餐
+
+在 **模型提供商 → 语音转文字 → 新增** 选择 `aliyun_bailian_token_plan_asr`，API Key 填 `sk-sp-` 开头的套餐 Key，也可留空并在 AstrBot 进程设置 `BAILIAN_TOKEN_PLAN_API_KEY`。模型使用 `qwen-audio-3.0-asr-flash`。把新增提供商选为配置文件的默认语音转文本模型。
+
+API Base URL 默认 `https://token-plan.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation`。新加坡套餐把域名改为 `token-plan.ap-southeast-1.maas.aliyuncs.com`。插件将本地语音转为 WAV，通过 HTTPS 一次提交并返回最终文本，每条最多 120 秒。[Token Plan ASR 文档](https://help.aliyun.com/zh/model-studio/token-plan-speech-recognition) · [配套 TTS 插件](https://github.com/1972124398/astrbot_plugin_bailian_tts)
+
+### 百炼按量调用
+
 | WebUI 字段 | 说明 |
 | --- | --- |
 | API Key | 对应地域和业务空间的百炼 Key。留空时读取 AstrBot 进程的 `DASHSCOPE_API_KEY`。 |

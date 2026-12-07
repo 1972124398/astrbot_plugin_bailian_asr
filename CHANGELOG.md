@@ -1,5 +1,9 @@
 # 更新记录
 
+## 1.1.0
+
+- 在 AstrBot 语音转文字列表增加 Token Plan 提供商，支持北京和新加坡套餐地址与 `qwen-audio-3.0-asr-flash`。
+
 ## 1.0.1
 
 - 安装包采用标准 0BSD 许可证文本，与 GitHub 仓库一致。

@@ -1,4 +1,6 @@
 import asyncio
+import base64
+import io
 import os
 import shutil
 import struct
@@ -16,11 +18,13 @@ from astrbot.core.provider.manager import ProviderManager
 from astrbot.core.provider.register import provider_cls_map, provider_registry
 from astrbot.dashboard.services.config_service import ProviderConfigService
 
-from astrbot_plugin_bailian_asr import bailian
+from astrbot_plugin_bailian_asr import bailian, token_plan
 from astrbot_plugin_bailian_asr.audio import load_pcm
 from astrbot_plugin_bailian_asr.main import (
     ADAPTER_TYPE,
+    ADAPTERS,
     PROVIDER_TEMPLATE,
+    TOKEN_PLAN_TYPE,
     BailianASRPlugin,
 )
 
@@ -58,6 +62,7 @@ class PluginIntegrationTest(IsolatedAsyncioTestCase):
             "config_template"
         ]
         self.assertEqual(templates[ADAPTER_TYPE]["provider_type"], "speech_to_text")
+        self.assertEqual(templates[TOKEN_PLAN_TYPE]["model"], token_plan.MODEL)
 
         await self.manager.load_provider(self.provider_config)
         instance = self.manager.inst_map[self.provider_config["id"]]
@@ -66,12 +71,55 @@ class PluginIntegrationTest(IsolatedAsyncioTestCase):
 
         await self.plugin.terminate()
         self.assertNotIn(ADAPTER_TYPE, provider_cls_map)
+        self.assertNotIn(TOKEN_PLAN_TYPE, provider_cls_map)
         self.assertEqual(self.manager.inst_map, {})
         self.assertEqual(self.manager.stt_provider_insts, [])
         self.manager._mcp_init_task = object()
         await self.plugin.initialize()
         self.assertEqual(len(self.manager.stt_provider_insts), 1)
         self.assertEqual(sum(p.type == ADAPTER_TYPE for p in provider_registry), 1)
+
+    async def test_token_plan_provider_posts_wav_and_returns_transcript(self):
+        received = []
+
+        async def recognize(request):
+            received.append(
+                (request.headers.get("Authorization"), await request.json())
+            )
+            return web.json_response({"output": {"text": " 测试成功。 "}})
+
+        app = web.Application()
+        app.router.add_post("/", recognize)
+        server = TestServer(app)
+        await server.start_server()
+        self.addAsyncCleanup(server.close)
+        endpoint = str(server.make_url("/"))
+        config = {**ADAPTERS[TOKEN_PLAN_TYPE][2], "enable": True, "api_base": endpoint}
+        await self.plugin.initialize()
+        await self.manager.load_provider(config)
+        provider = self.manager.inst_map[config["id"]]
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "sample.wav"
+            pcm = struct.pack("<h", 300) * 500
+            write_wav(path, pcm)
+            with (
+                patch.object(token_plan, "ENDPOINTS", {endpoint}),
+                patch.dict(os.environ, {"BAILIAN_TOKEN_PLAN_API_KEY": "sk-sp-test"}),
+            ):
+                self.assertEqual(await provider.get_text(str(path)), "测试成功。")
+        [(auth, payload)] = received
+        self.assertEqual(auth, "Bearer sk-sp-test")
+        self.assertEqual(payload["model"], token_plan.MODEL)
+        self.assertEqual(payload["parameters"], {"format": "wav", "sample_rate": 16000})
+        content = payload["input"]["messages"][0]["content"][0]
+        self.assertEqual(content["type"], "input_audio")
+        with wave.open(
+            io.BytesIO(
+                base64.b64decode(content["input_audio"]["data"].split(",", 1)[1])
+            ),
+            "rb",
+        ) as wav:
+            self.assertEqual(wav.readframes(wav.getnframes()), pcm)
 
     async def test_native_provider_with_websocket(self):
         pcm = struct.pack("<h", 100) * 480

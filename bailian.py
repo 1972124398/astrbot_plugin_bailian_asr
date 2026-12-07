@@ -55,6 +55,10 @@ class BailianClient:
         return 8000 if "-8k-" in self.model else 16000
 
     async def transcribe(self, pcm: bytes) -> str:
+        if self.api_key.startswith("sk-sp-"):
+            raise BailianError(
+                "Token Plan 套餐 Key 请配置到 aliyun_bailian_token_plan_asr 提供商。"
+            )
         if not self.api_key or any(char.isspace() for char in self.api_key):
             raise BailianError("请填写有效的百炼 API Key，或设置 DASHSCOPE_API_KEY。")
 
